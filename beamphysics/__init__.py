@@ -28,6 +28,8 @@ _LAZY_IMPORTS = {
     "WavefrontAttrs": ".wavefront",
     "WavefrontK": ".wavefront",
     "pmd_init": ".writers",
+    "set_default_backend": ".plot_dispatch",
+    "get_default_backend": ".plot_dispatch",
 }
 
 
@@ -39,9 +41,11 @@ __all__ = [
     "Wavefront",
     "WavefrontAttrs",
     "WavefrontK",
+    "get_default_backend",
     "is_openpmd",
     "particle_paths",
     "pmd_init",
+    "set_default_backend",
     "single_particle",
 ]
 

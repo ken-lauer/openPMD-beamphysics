@@ -5,6 +5,7 @@ import typing as _typing
 if _typing.TYPE_CHECKING:
     from .fields import FieldMesh
     from .particles import ParticleGroup, single_particle
+    from .plot_dispatch import get_default_backend, set_default_backend
     from .readers import is_openpmd, particle_paths
     from .status import LocationInElement, ParticleStatus
     from .wavefront import Wavefront, WavefrontAttrs, WavefrontK

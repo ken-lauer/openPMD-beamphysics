@@ -25,6 +25,7 @@ dependencies:
   - mkdocs-material
   - mkdocs-jupyter
   - mkdocstrings-python
+  - pymdown-extensions <12 # Highlight api change issue
   - pygments
   - pymdown-extensions >=10.21.2
   - pip

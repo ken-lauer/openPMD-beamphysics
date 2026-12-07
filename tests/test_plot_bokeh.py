@@ -283,6 +283,49 @@ def test_plot_1d_density_with_cdf():
     assert isinstance(result, LayoutDOM)
 
 
+@pytest.fixture
+def power_data() -> dict[str, np.ndarray]:
+    t = np.linspace(0, 1e-12, 50)
+    power = 1e9 * np.exp(-(((t - 5e-13) / 1e-13) ** 2))
+    power[0] = 0.0
+    return {"z/c": t, "power": power}
+
+
+def test_plot_1d_density_cdf_units(power_data):
+    fig = _plot_bokeh_mod.plot_1d_density(
+        "z/c", "power", data=power_data, auto_label=True, show_cdf=True
+    )
+    assert [axis.axis_label for axis in fig.right] == ["CDF (µJ)"]
+
+
+def test_plot_1d_density_log_scale(power_data):
+    fig = _plot_bokeh_mod.plot_1d_density(
+        "z/c", "power", data=power_data, log_scale_y=True
+    )
+    bars = fig.renderers[0]
+    assert bars.glyph.bottom > 0
+    assert np.all(bars.data_source.data["top"] > 0)
+    assert not fig.y_range.start <= 0
+
+
+def test_plot_1d_density_bars_span_bins():
+    x = np.arange(5.0)
+    fig = _plot_bokeh_mod.plot_1d_density(x, np.ones(5), nice=False)
+    np.testing.assert_allclose(fig.renderers[0].data_source.data["x"], x + 0.5)
+
+
+@pytest.mark.parametrize(
+    ("label", "expected"),
+    [
+        ("x (µm)", "x (µm)"),
+        (r"$\theta_x$ (µrad)", r"$$\theta_x$$ (µrad)"),
+        ("$µ$", r"$$ \mu $$"),
+    ],
+)
+def test_mathjax_fix(label, expected):
+    assert _plot_bokeh_mod.mathjax_fix(label) == expected
+
+
 # ---------------------------------------------------------------------------
 # Generic plot_2d_density_with_marginals (used by Wavefront)
 # ---------------------------------------------------------------------------

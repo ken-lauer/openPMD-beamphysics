@@ -41,7 +41,7 @@ from .plot_base import (
     prepare_slice_plot,
     prepare_wakefield_plot,
 )
-from .units import pg_units, plottable_array, plottable_array_and_units
+from .units import pg_units, plottable_array, plottable_array_and_units, pmd_unit
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +68,7 @@ def initialize_jupyter():
 
 
 def _maybe_show(layout: LayoutDOM, show: bool = True) -> LayoutDOM:
-    """Call ``bokeh.io.show`` on *layout* if *show* is truthy."""
+    """Call `bokeh.io.show` on *layout* if *show* is truthy."""
     if show:
         _bokeh_show(layout)
     return layout
@@ -134,16 +134,17 @@ def mathjax_fix(label: str) -> str:
     """
     Adjust the Matplotlib-style LaTeX label for bokeh/MathJax.
     """
-    label = label.replace("µ", r" \mu ")
-    label = label.replace("$", "$$")
-    return label
+    parts = label.split("$")
+    parts[1::2] = [part.replace("µ", r" \mu ") for part in parts[1::2]]
+    return "$$".join(parts)
 
 
 def _annotations_to_html(
     annotations: list[StatsAnnotation],
     horizontal: bool = False,
 ) -> str | None:
-    """Convert a list of Annotation objects to an HTML table.
+    """
+    Convert a list of Annotation objects to an HTML table.
 
     Parameters
     ----------
@@ -279,7 +280,7 @@ _STATS_CSS = """
 def _stats_html(
     custom_text: str | None, annotations: list[StatsAnnotation], horizontal: bool
 ) -> str:
-    """Custom text (if any) followed by the annotation rows, e.g. ``n_dead``."""
+    """Custom text (if any) followed by the annotation rows, e.g. `n_dead`."""
     parts: list[str] = []
     if custom_text:
         parts.append(custom_text)
@@ -317,11 +318,11 @@ def _marginal_grid(
     sizing_mode: SizingModeType | None,
 ) -> GridBox:
     """
-    Assemble joint/marginal figures into a 2x2 ``GridBox``.
+    Assemble joint/marginal figures into a 2x2 `GridBox`.
 
-    A ``GridBox`` rather than ``gridplot``/``GridPlot`` on purpose: bokehjs
+    A `GridBox` rather than `gridplot`/`GridPlot` on purpose: bokehjs
     only propagates frame-alignment layout through views that own one, and
-    ``GridPlotView`` does not, so inside a Panel ``Tabs`` whose other tabs
+    `GridPlotView` does not, so inside a Panel `Tabs` whose other tabs
     hold figures the grid's figures were never laid out (blank plots). The
     joint figure keeps its own toolbar instead of a merged one.
 
@@ -330,17 +331,17 @@ def _marginal_grid(
     joint, top, right : figure
         Main figure and the x/y marginal figures.
     corner : LayoutDOM
-        Element for the unused top-right cell (a ``Spacer`` or a stats ``Div``).
+        Element for the unused top-right cell (a `Spacer` or a stats `Div`).
     width, height : int
-        Overall size in pixels when `sizing_mode` is ``None``.
+        Overall size in pixels when `sizing_mode` is `None`.
     marginal_fraction : float
         Fraction of width/height given to the marginal figures.
     sizing_mode : str or None
-        ``None`` yields a fixed-size grid. Otherwise the grid is responsive:
+        `None` yields a fixed-size grid. Otherwise the grid is responsive:
         children fill proportional CSS grid tracks so the marginals keep
-        `marginal_fraction` of the layout at any container size. ``scale_*``
+        `marginal_fraction` of the layout at any container size. `scale_*`
         modes impose the `width`/`height` aspect ratio on the whole grid;
-        ``stretch_both`` fills a container of definite height and falls back
+        `stretch_both` fills a container of definite height and falls back
         to that aspect ratio in an auto-height block container.
     """
     main_w = int(width * (1.0 - marginal_fraction))
@@ -442,17 +443,17 @@ def marginal_plot(
     ellipse: bool, default = False
         If True, plot an ellipse representing the 2x2 sigma matrix.
     filter_lost_particles : bool, default = True
-        Exclude lost particles (``status != 1``) from the plot and statistics.
-        If any exist, a red ``n_dead`` line is appended to the stats text.
+        Exclude lost particles (`status != 1`) from the plot and statistics.
+        If any exist, a red `n_dead` line is appended to the stats text.
     n_dead : int or None, optional
-        Dead-particle count to annotate; defaults to ``particle_group.n_dead``.
+        Dead-particle count to annotate; defaults to `particle_group.n_dead`.
         Pass it when the group has already been filtered.
     sizing_mode: str, default = None
         Bokeh sizing mode for responsive layout. When set, the returned
-        ``GridPlot`` uses proportional CSS grid tracks, so the marginal
+        `GridPlot` uses proportional CSS grid tracks, so the marginal
         histograms keep `marginal_fraction` of the layout at any container
-        size. ``scale_*`` modes additionally preserve the `width`/`height`
-        aspect ratio. By default (None), a fixed-size ``GridPlot`` is returned.
+        size. `scale_*` modes additionally preserve the `width`/`height`
+        aspect ratio. By default (None), a fixed-size `GridPlot` is returned.
     marginal_fraction : float, default = 0.33
         Fraction of the plot to use for the marginal plots.
     stats_location : {"top-right", "bottom"}, default = "top-right"
@@ -463,7 +464,7 @@ def marginal_plot(
         Color map.
     stats : bool, default = False
         Show automatic beam statistics for recognized key pairs (e.g.
-        ``x``/``y``, ``x``/``px``, ``delta_z/c``/``energy``).
+        `x`/`y`, `x`/`px`, `delta_z/c`/`energy`).
     text : str or None, optional
         Custom HTML text to display, shown above any statistics.
     title : str or None, optional
@@ -724,11 +725,11 @@ def slice_plot(
     particle_group : ParticleGroup
         The object to plot.
     keys : str
-        Statistical quantities to plot (e.g. ``'sigma_x'``, ``'norm_emit_x'``).
+        Statistical quantities to plot (e.g. `'sigma_x'`, `'norm_emit_x'`).
     n_slice : int, default = 40
         Number of slices.
     slice_key : str, optional
-        Dimension to slice in (``'t'``, ``'z'``, ``'delta_t'``, etc.).
+        Dimension to slice in (`'t'`, `'z'`, `'delta_t'`, etc.).
     xlim, ylim : tuple of float, optional
         Manual axis limits.
     nice : bool, default = True
@@ -841,7 +842,7 @@ def wakefield_plot(
     particle_group : ParticleGroup
         The particle distribution.
     wake : WakefieldBase
-        Wakefield object providing ``particle_kicks(z, weight)``.
+        Wakefield object providing `particle_kicks(z, weight)`.
     key : str, optional
         Independent variable key. Auto-detected if None.
     nice : bool, default = True
@@ -1097,7 +1098,7 @@ def plot_1d_density(
     """
     Generic 1D density distribution plot with Bokeh.
 
-    Mirrors the API of the matplotlib ``plot_1d_density``.
+    Mirrors the API of the matplotlib `plot_1d_density`.
 
     Parameters
     ----------
@@ -1112,7 +1113,7 @@ def plot_1d_density(
     show_cdf : bool
         Show cumulative distribution on secondary y-axis.
     kind : str
-        ``'bar'`` or ``'line'``.
+        `'bar'` or `'line'`.
     nice : bool
         Use nice unit scaling.
     data : dict, optional
@@ -1170,6 +1171,9 @@ def plot_1d_density(
             except (ValueError, KeyError):
                 pass
 
+    x_units_base = str(x_units) if x_units else None
+    y_units_base = str(y_units) if y_units else None
+
     # Nice scaling
     x, f1, x_units, x_min, x_max = plottable_array_and_units(
         x, x_units, nice=nice, lim=xlim
@@ -1212,11 +1216,19 @@ def plot_1d_density(
     if kind == "bar":
         color = plot_style.get("color", "gray")
         alpha = plot_style.get("alpha", 0.7)
+        if log_scale_y:
+            # Bars touching zero vanish on a log axis; clamp them to a small floor.
+            positive = y[y > 0]
+            bottom = float(positive.min()) / 10 if positive.size else 1e-300
+            top = np.maximum(y, bottom)
+        else:
+            bottom = 0.0
+            top = y
         fig.vbar(
-            x=x,
-            top=y,
+            x=x + widths / 2,
+            top=top,
             width=widths,
-            bottom=0,
+            bottom=bottom,
             fill_color=color,
             line_color=color,
             fill_alpha=alpha,
@@ -1231,7 +1243,7 @@ def plot_1d_density(
     if xlim is not None:
         fig.x_range.start, fig.x_range.end = x_min / f1, x_max / f1
     if ylim is not None:
-        if ylim[0] is not None:
+        if ylim[0] is not None and not (log_scale_y and y_min <= 0):
             fig.y_range.start = y_min / f2
         if ylim[1] is not None:
             fig.y_range.end = y_max / f2
@@ -1239,11 +1251,18 @@ def plot_1d_density(
     # CDF on secondary y-axis
     if show_cdf:
         cdf = np.cumsum(y * widths) * f1 * f2
-        cdf_scaled, _, cdf_prefix, _, _ = plottable_array(cdf, nice=nice)
+        cdf_scaled, cdf_f, cdf_prefix, _, _ = plottable_array(cdf, nice=nice)
 
         cdf_max = float(np.max(cdf_scaled)) if len(cdf_scaled) > 0 else 1.0
         fig.extra_y_ranges["cdf"] = Range1d(start=0, end=cdf_max)
-        cdf_axis_label = f"{cdf_label} ({cdf_prefix})" if cdf_prefix else cdf_label
+        cdf_units = cdf_prefix
+        if x_units_base and y_units_base:
+            try:
+                cdf_units_base = pmd_unit(y_units_base) * pmd_unit(x_units_base)
+                cdf_units = cdf_units_base.simplify().scaled_symbol(cdf_f)
+            except (ValueError, KeyError, TypeError):
+                cdf_units = ""
+        cdf_axis_label = f"{cdf_label} ({cdf_units})" if cdf_units else cdf_label
         fig.add_layout(
             LinearAxis(y_range_name="cdf", axis_label=cdf_axis_label),
             "right",
@@ -1292,12 +1311,12 @@ def plot_2d_density_with_marginals(
     """
     2D density map with marginal histograms using Bokeh.
 
-    Mirrors the API of the matplotlib ``plot_2d_density_with_marginals``.
+    Mirrors the API of the matplotlib `plot_2d_density_with_marginals`.
 
     Parameters
     ----------
     data : np.ndarray
-        2D array of density values, shape ``(nx, ny)``.
+        2D array of density values, shape `(nx, ny)`.
     dx, dy : float
         Grid spacing.
     xmin, ymin : float, optional
@@ -1312,7 +1331,7 @@ def plot_2d_density_with_marginals(
         Log scale on the marginal histogram axes.
     cmap : str, default = 'viridis'
         Matplotlib-style colormap name, mapped to the 256-color bokeh palette
-        of the same name (e.g. ``'inferno'`` -> ``Inferno256``).
+        of the same name (e.g. `'inferno'` -> `Inferno256`).
     palette : Palette, optional
         Explicit bokeh palette; takes precedence over `cmap`.
     width, height : int
@@ -1352,7 +1371,7 @@ def plot_2d_density_with_marginals(
 
     # Color mapper
     if log_scale_z:
-        # Same dynamic range as the matplotlib LogNorm(vmin=Fmax/1e6) default
+        # At most six decades, matching the Wavefront log-scale plots
         low = max(vmin, vmax * 1e-6) if vmax > 0 else 1e-300
         mapper = LogColorMapper(palette=palette, low=low, high=vmax)
     else:

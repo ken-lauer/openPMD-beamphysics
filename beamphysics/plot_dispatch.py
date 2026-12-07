@@ -178,7 +178,7 @@ def set_default_backend(name: str) -> None:
     Parameters
     ----------
     name : str
-        ``"mpl"`` for Matplotlib or ``"bokeh"`` for Bokeh.
+        `"mpl"` for Matplotlib or `"bokeh"` for Bokeh.
     """
     global _default_backend
     _check_backend_name(name)
@@ -195,31 +195,22 @@ def is_jupyter() -> bool:
     """
     Determine if we're in a Jupyter notebook session.
 
-    This works by way of interacting with IPython display and seeing what
-    choice it makes regarding reprs.
+    A kernel formats rich reprs such as HTML; terminal IPython only formats
+    plain text.
 
     Returns
     -------
     bool
     """
-    if "IPython" not in sys.modules or "IPython.display" not in sys.modules:
+    if "IPython" not in sys.modules:
         return False
 
-    from IPython.display import display
+    ip = sys.modules["IPython"].get_ipython()
+    if ip is None or "text/html" not in ip.display_formatter.active_types:
+        return False
 
-    class ReprCheck:
-        def _repr_html_(self) -> str:
-            self.mode = "jupyter"
-            logger.info("Detected Jupyter. Using the notebook graph backend.")
-            return "<!-- Detected Jupyter. -->"
-
-        def __repr__(self) -> str:
-            self.mode = "console"
-            return ""
-
-    check = ReprCheck()
-    display(check)
-    return check.mode == "jupyter"
+    logger.info("Detected Jupyter. Using the notebook graph backend.")
+    return True
 
 
 def _backend_from_module(name: str, mod: ModuleType) -> PlotBackend:
@@ -254,15 +245,15 @@ _backend_loaders = {
 
 def get_backend(backend: str | None = None) -> PlotBackend:
     """
-    Resolve the backend name and return a :class:`PlotBackend`.
+    Resolve the backend name and return a `PlotBackend`.
 
     The backend module is lazy-loaded on first access and cached.
 
     Parameters
     ----------
     backend : str or None
-        Explicit backend name (``"mpl"`` or ``"bokeh"``).
-        If ``None``, the module default is used (see `set_default_backend`).
+        Explicit backend name (`"mpl"` or `"bokeh"`).
+        If `None`, the module default is used (see `set_default_backend`).
     """
     name = _default_backend if backend is None else backend
     _check_backend_name(name)

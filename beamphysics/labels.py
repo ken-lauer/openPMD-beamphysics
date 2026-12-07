@@ -374,8 +374,8 @@ def tex_to_unicode(tex: str) -> str:
 
     For contexts without math rendering, such as Bokeh legend entries.
     Greek letters, angle brackets, overlines, square roots and digit
-    superscripts become Unicode characters; subscripts stay in ``x_y`` form
-    (``σ_x``, ``ε_n,x``) since Unicode subscripts do not cover every letter.
+    superscripts become Unicode characters; subscripts stay in `x_y` form
+    (`σ_x`, `ε_n,x`) since Unicode subscripts do not cover every letter.
 
     Examples
     --------
@@ -406,6 +406,6 @@ def unicodelabel(*keys, units=None) -> str:
     Plain-Unicode label for one or more attribute keys, with optional units.
 
     The TeX form from `mathlabel` converted with `tex_to_unicode`, e.g.
-    ``unicodelabel("sigma_x", units="mm")`` gives ``'σ_x (mm)'``.
+    `unicodelabel("sigma_x", units="mm")` gives `'σ_x (mm)'`.
     """
     return tex_to_unicode(mathlabel(*keys, units=units, tex=True))

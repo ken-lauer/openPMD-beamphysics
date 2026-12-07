@@ -263,16 +263,16 @@ def marginal_plot(
         2x2 sigma matrix
     stats : bool, default = False
         Show automatic beam statistics in the top-right corner for recognized
-        key pairs (e.g. ``x``/``y``, ``x``/``px``, ``delta_z/c``/``energy``).
+        key pairs (e.g. `x`/`y`, `x`/`px`, `delta_z/c`/`energy`).
     text : str or None, optional
         Custom text for the top-right corner, shown above any statistics.
     title : str or None, optional
         Title drawn above the plot.
     filter_lost_particles : bool, default = True
-        Exclude lost particles (``status != 1``) from the plot and statistics.
-        If any exist, a red ``n_dead`` line is appended to the text block.
+        Exclude lost particles (`status != 1`) from the plot and statistics.
+        If any exist, a red `n_dead` line is appended to the text block.
     n_dead : int or None, optional
-        Dead-particle count to annotate; defaults to ``particle_group.n_dead``.
+        Dead-particle count to annotate; defaults to `particle_group.n_dead`.
         Pass it when the group has already been filtered.
     **kwargs :
         Passed to `plt.figure`.
@@ -417,7 +417,7 @@ def density_and_slice_plot(
     key2 : str, default = 'p'
         Key for y-axis (density).
     stat_keys : list of str, optional
-        Slice statistics to overlay. Default: ``['norm_emit_x', 'norm_emit_y']``.
+        Slice statistics to overlay. Default: `['norm_emit_x', 'norm_emit_y']`.
     bins : int, default = 100
         Number of bins for the 2D histogram.
     n_slice : int, default = 30

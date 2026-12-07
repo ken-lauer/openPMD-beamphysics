@@ -34,9 +34,9 @@ def _charge_density_units_str(
     C: 'nC/µm', 'pC/(keV/c)'. A time axis is special-cased to amps
     (C/s = A), which folds the histogram and axis scales into one prefix.
 
-    ``x_unit`` is the coordinate's pmd_unit, ``axis_units`` its displayed
-    label string, ``hist_f`` the factor the density values were divided by,
-    and ``axis_f`` the factor the coordinate was divided by.
+    `x_unit` is the coordinate's pmd_unit, `axis_units` its displayed
+    label string, `hist_f` the factor the density values were divided by,
+    and `axis_f` the factor the coordinate was divided by.
     """
     if (pmd_unit("C") / x_unit).simplify() == pmd_unit("A"):
         return pmd_unit("A").scaled_symbol(hist_f / axis_f)
@@ -59,7 +59,7 @@ def check_unused_kwargs(backend: str, kwargs: dict[str, Any]) -> None:
     """
     Warn about keyword arguments a backend plot function did not consume.
 
-    Every backend accepts ``**kwargs`` so that callers can pass options meant
+    Every backend accepts `**kwargs` so that callers can pass options meant
     for another backend; a warning rather than silence keeps typos visible.
     """
     if kwargs:
@@ -76,7 +76,7 @@ def drop_lost_particles(
     n_dead: int | None = None,
 ) -> tuple[ParticleGroup, int]:
     """
-    Exclude lost particles (``status != 1``) from a group before plotting.
+    Exclude lost particles (`status != 1`) from a group before plotting.
 
     Parameters
     ----------
@@ -122,7 +122,7 @@ class StatsAnnotation:
 
 
 def n_dead_annotation(n_dead: int) -> StatsAnnotation:
-    """The red ``n_dead`` line appended to plot statistics."""
+    """The red `n_dead` line appended to plot statistics."""
     return StatsAnnotation("n_dead", "", f"{n_dead:,}", "", color="red")
 
 

@@ -21,11 +21,10 @@ dependencies:
   - nbconvert
   # Documentation
   - mkdocs
-  - mkdocstrings
+  - mkdocstrings >=1.0.7
   - mkdocs-material
   - mkdocs-jupyter
   - mkdocstrings-python
-  - pymdown-extensions <12 # Highlight api change issue
+  - pymdown-extensions >=12.2
   - pygments
-  - pymdown-extensions >=10.21.2
   - pip

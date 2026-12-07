@@ -1934,8 +1934,8 @@ class ParticleGroup:
             If true, return the figure/layout object
 
         backend : str, optional
-            Plot backend: ``'mpl'`` or ``'bokeh'``.
-            Defaults to the module-level setting (see ``set_default_backend``).
+            Plot backend: `'mpl'` or `'bokeh'`.
+            Defaults to the module-level setting (see `set_default_backend`).
 
         **kwargs
             Additional keyword arguments passed to the backend plot function.
@@ -1943,7 +1943,7 @@ class ParticleGroup:
         Returns
         -------
         None or figure object
-            Returns the figure only if ``return_figure=True``.
+            Returns the figure only if `return_figure=True`.
         """
         be = get_backend(backend)
 
@@ -2051,14 +2051,14 @@ class ParticleGroup:
         ylim : tuple of float, optional
             Manual y-axis limits in raw units.
         backend : str, optional
-            Plot backend: ``'mpl'`` or ``'bokeh'``.
+            Plot backend: `'mpl'` or `'bokeh'`.
         **kwargs
             Additional keyword arguments passed to the backend plot function.
 
         Returns
         -------
         None or figure object
-            Returns the figure only if ``return_figure=True``.
+            Returns the figure only if `return_figure=True`.
         """
         be = get_backend(backend)
         fig = be.slice_plot(
@@ -2140,6 +2140,7 @@ class ParticleGroup:
         tex=True,
         bins=None,
         backend=None,
+        return_figure=False,
         **kwargs,
     ):
         """
@@ -2179,19 +2180,23 @@ class ParticleGroup:
             Matplotlib only: an existing Axes to plot into.
 
         backend : str, optional
-            Plot backend: ``'mpl'`` or ``'bokeh'``.
+            Plot backend: `'mpl'` or `'bokeh'`.
+
+        return_figure : bool, default=False
+            If True, return the figure object.
 
         **kwargs
             Additional keyword arguments passed to the backend plot function.
 
         Returns
         -------
-        figure object
+        figure object or None
+            Returns the figure only if `return_figure=True`.
         """
         be = get_backend(backend)
         if ax is not None:
             kwargs["ax"] = ax
-        return be.wakefield_plot(
+        fig = be.wakefield_plot(
             self,
             wake,
             key=key,
@@ -2202,6 +2207,9 @@ class ParticleGroup:
             bins=bins,
             **kwargs,
         )
+
+        if return_figure:
+            return fig
 
     # New constructors
     def split(self, n_chunks=100, key="z"):

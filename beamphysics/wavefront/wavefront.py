@@ -1072,7 +1072,7 @@ class WavefrontK(WavefrontBase):
         logscale : bool, default = False
             Use log scale for color and marginals.
         backend : str, optional
-            Plot backend: ``'mpl'`` or ``'bokeh'``.
+            Plot backend: `'mpl'` or `'bokeh'`.
         return_figure : bool, default = False
             If True, return the figure/layout object.
         """
@@ -1081,6 +1081,9 @@ class WavefrontK(WavefrontBase):
         zfactor = self.k0**2 / (1e6 * 1e6)
 
         F = zfactor * self.spectral_fluence  # shape (nx, ny)
+
+        if logscale:
+            kwargs.setdefault("vmin", F.max() / 1e6)
 
         be = get_backend(backend)
         fig = be.plot_2d_density_with_marginals(
@@ -1115,9 +1118,9 @@ class WavefrontK(WavefrontBase):
         xlim : tuple of float, optional
             X-axis limits.
         ax : matplotlib.axes.Axes, optional
-            Existing axes. Only used by the ``'mpl'`` backend.
+            Existing axes. Only used by the `'mpl'` backend.
         backend : str, optional
-            Plot backend: ``'mpl'`` or ``'bokeh'``.
+            Plot backend: `'mpl'` or `'bokeh'`.
         return_figure : bool, default = False
             If True, return the figure/layout object.
         """
@@ -1621,12 +1624,15 @@ class Wavefront(WavefrontBase):
         logscale : bool, default = False
             Use log scale for color and marginals.
         backend : str, optional
-            Plot backend: ``'mpl'`` or ``'bokeh'``.
+            Plot backend: `'mpl'` or `'bokeh'`.
         """
         xfactor = 100
         yfactor = 100
         zfactor = 1 / (100 * 100)  # 1/m^2 -> 1/cm^2
         F = self.fluence
+
+        if logscale:
+            kwargs.setdefault("vmin", F.max() * zfactor / 1e6)
 
         be = get_backend(backend)
         fig = be.plot_2d_density_with_marginals(
